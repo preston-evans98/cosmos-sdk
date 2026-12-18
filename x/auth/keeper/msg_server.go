@@ -7,6 +7,7 @@ import (
 	errorsmod "cosmossdk.io/errors"
 
 	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/leansphincs"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
 	cryptotypes "github.com/cosmos/cosmos-sdk/crypto/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
@@ -67,6 +68,14 @@ func (ms msgServer) ChangePubKey(goCtx context.Context, msg *types.MsgChangePubK
 	params := ms.ak.GetParams(ctx)
 	var verifyCost uint64
 	switch pk := pubKey.(type) {
+	case *leansphincs.PubKey:
+		if ctx.ConsensusParams().Version.GetApp() != 13 || (ctx.ChainID() != "celestiadev" && ctx.ChainID() != "test-app") {
+			return nil, errorsmod.Wrap(sdkerrors.ErrNotSupported, "leanSPHINCS is limited to the v13 wallet devnet")
+		}
+		if len(pk.GetKey()) != leansphincs.PubKeySize || len(msg.PubKeySignature) != leansphincs.WalletSignatureSize {
+			return nil, errorsmod.Wrap(sdkerrors.ErrInvalidPubKey, "invalid leanSPHINCS public key or proof length")
+		}
+		verifyCost = leansphincs.VerifyGas
 	case *secp256k1.PubKey:
 		if len(pk.Key) != secp256k1.PubKeySize {
 			return nil, errorsmod.Wrapf(sdkerrors.ErrInvalidPubKey, "secp256k1 public key must be %d bytes", secp256k1.PubKeySize)
@@ -94,7 +103,14 @@ func (ms msgServer) ChangePubKey(goCtx context.Context, msg *types.MsgChangePubK
 
 	ctx.GasMeter().ConsumeGas(verifyCost, "change pubkey: verify proof of possession")
 	signBytes := types.ChangePubKeySignBytes(ctx.ChainID(), acc.GetAccountNumber(), addr, pubKey)
-	if !pubKey.VerifySignature(signBytes, msg.PubKeySignature) {
+	var valid bool
+	if pk, ok := pubKey.(*leansphincs.PubKey); ok {
+		digest := leansphincs.ProofDigest(ctx.ChainID(), msg.Address, signBytes)
+		valid = pk.VerifyWallet(digest, msg.PubKeySignature)
+	} else {
+		valid = pubKey.VerifySignature(signBytes, msg.PubKeySignature)
+	}
+	if !valid {
 		return nil, errorsmod.Wrap(sdkerrors.ErrUnauthorized, "invalid proof of possession for the new public key")
 	}
 

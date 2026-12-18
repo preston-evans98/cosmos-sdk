@@ -58,11 +58,12 @@ message MsgChangePubKey {
   // address is the account whose public key is replaced.
   string address = 1 [(cosmos_proto.scalar) = "cosmos.AddressString"];
 
-  // pub_key is the new public key. It must be a secp256k1 or ed25519 key.
+  // pub_key is the new public key. The wallet devnet also accepts leanSPHINCS.
   google.protobuf.Any pub_key = 2 [(cosmos_proto.accepts_interface) = "cosmos.crypto.PubKey"];
 
   // pub_key_signature proves possession of pub_key. It is the signature by
   // pub_key over ChangePubKeySignBytes(chain_id, account_number, address, pub_key).
+  // leanSPHINCS uses a typed AcceptCelestiaKey proof committing to these bytes.
   bytes pub_key_signature = 3;
 }
 

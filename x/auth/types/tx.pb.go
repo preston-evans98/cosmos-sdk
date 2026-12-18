@@ -136,10 +136,11 @@ var xxx_messageInfo_MsgUpdateParamsResponse proto.InternalMessageInfo
 type MsgChangePubKey struct {
 	// address is the account whose public key is replaced.
 	Address string `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
-	// pub_key is the new public key. It must be a secp256k1 or ed25519 key.
+	// pub_key is the new public key. The wallet devnet also accepts leanSPHINCS.
 	PubKey *types.Any `protobuf:"bytes,2,opt,name=pub_key,json=pubKey,proto3" json:"pub_key,omitempty"`
 	// pub_key_signature proves possession of pub_key. It is the signature by
 	// pub_key over ChangePubKeySignBytes(chain_id, account_number, address, pub_key).
+	// leanSPHINCS uses a typed AcceptCelestiaKey proof committing to these bytes.
 	PubKeySignature []byte `protobuf:"bytes,3,opt,name=pub_key_signature,json=pubKeySignature,proto3" json:"pub_key_signature,omitempty"`
 }
 
@@ -297,6 +298,8 @@ type MsgClient interface {
 	UpdateParams(ctx context.Context, in *MsgUpdateParams, opts ...grpc.CallOption) (*MsgUpdateParamsResponse, error)
 	// ChangePubKey replaces the public key of an account without changing its
 	// address. Transactions from the account must then be signed by the new key.
+	//
+	// Since: cosmos-sdk 0.5x (TODO)
 	ChangePubKey(ctx context.Context, in *MsgChangePubKey, opts ...grpc.CallOption) (*MsgChangePubKeyResponse, error)
 }
 
@@ -335,6 +338,8 @@ type MsgServer interface {
 	UpdateParams(context.Context, *MsgUpdateParams) (*MsgUpdateParamsResponse, error)
 	// ChangePubKey replaces the public key of an account without changing its
 	// address. Transactions from the account must then be signed by the new key.
+	//
+	// Since: cosmos-sdk 0.5x (TODO)
 	ChangePubKey(context.Context, *MsgChangePubKey) (*MsgChangePubKeyResponse, error)
 }
 

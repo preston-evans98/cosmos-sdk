@@ -1,0 +1,9 @@
+syntax = "proto3";
+package cosmos.crypto.leansphincs;
+
+option go_package = "github.com/cosmos/cosmos-sdk/crypto/keys/leansphincs";
+
+// PubKey is a 36-byte leanSPHINCS account public key for the wallet prototype.
+message PubKey {
+  bytes key = 1;
+}

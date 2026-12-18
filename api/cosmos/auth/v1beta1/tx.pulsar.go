@@ -1895,10 +1895,11 @@ type MsgChangePubKey struct {
 
 	// address is the account whose public key is replaced.
 	Address string `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
-	// pub_key is the new public key. It must be a secp256k1 or ed25519 key.
+	// pub_key is the new public key. The wallet devnet also accepts leanSPHINCS.
 	PubKey *anypb.Any `protobuf:"bytes,2,opt,name=pub_key,json=pubKey,proto3" json:"pub_key,omitempty"`
 	// pub_key_signature proves possession of pub_key. It is the signature by
 	// pub_key over ChangePubKeySignBytes(chain_id, account_number, address, pub_key).
+	// leanSPHINCS uses a typed AcceptCelestiaKey proof committing to these bytes.
 	PubKeySignature []byte `protobuf:"bytes,3,opt,name=pub_key_signature,json=pubKeySignature,proto3" json:"pub_key_signature,omitempty"`
 }
 

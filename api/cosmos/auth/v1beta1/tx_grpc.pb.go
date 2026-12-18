@@ -36,6 +36,8 @@ type MsgClient interface {
 	UpdateParams(ctx context.Context, in *MsgUpdateParams, opts ...grpc.CallOption) (*MsgUpdateParamsResponse, error)
 	// ChangePubKey replaces the public key of an account without changing its
 	// address. Transactions from the account must then be signed by the new key.
+	//
+	// Since: cosmos-sdk 0.5x (TODO)
 	ChangePubKey(ctx context.Context, in *MsgChangePubKey, opts ...grpc.CallOption) (*MsgChangePubKeyResponse, error)
 }
 
@@ -80,6 +82,8 @@ type MsgServer interface {
 	UpdateParams(context.Context, *MsgUpdateParams) (*MsgUpdateParamsResponse, error)
 	// ChangePubKey replaces the public key of an account without changing its
 	// address. Transactions from the account must then be signed by the new key.
+	//
+	// Since: cosmos-sdk 0.5x (TODO)
 	ChangePubKey(context.Context, *MsgChangePubKey) (*MsgChangePubKeyResponse, error)
 	mustEmbedUnimplementedMsgServer()
 }
