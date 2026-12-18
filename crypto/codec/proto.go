@@ -15,7 +15,7 @@ func RegisterInterfaces(registry codectypes.InterfaceRegistry) {
 	var pk *cryptotypes.PubKey
 	registry.RegisterInterface("cosmos.crypto.PubKey", pk)
 	registry.RegisterImplementations(pk, &ed25519.PubKey{})
-	registry.RegisterImplementations(pk, &leansphincs.PubKey{})
+	registry.RegisterImplementations((*accountKey)(nil), &leansphincs.PubKey{})
 	registry.RegisterImplementations(pk, &secp256k1.PubKey{})
 	registry.RegisterImplementations(pk, &multisig.LegacyAminoPubKey{})
 
@@ -24,4 +24,15 @@ func RegisterInterfaces(registry codectypes.InterfaceRegistry) {
 	registry.RegisterImplementations(priv, &secp256k1.PrivKey{})
 	registry.RegisterImplementations(priv, &ed25519.PrivKey{})
 	secp256r1.RegisterInterfaces(registry)
+}
+
+// A separate registry interface keeps leanSPHINCS out of validator keys,
+// multisig members and other users of the general crypto.PubKey interface.
+type accountKey interface{ cryptotypes.PubKey }
+
+func UnpackAccountPubKey(unpacker codectypes.AnyUnpacker, key *codectypes.Any) error {
+	if key.GetTypeUrl() == leansphincs.TypeURL {
+		return unpacker.UnpackAny(key, new(accountKey))
+	}
+	return unpacker.UnpackAny(key, new(cryptotypes.PubKey))
 }

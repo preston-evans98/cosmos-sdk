@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
+	cryptocodec "github.com/cosmos/cosmos-sdk/crypto/codec"
 	cryptotypes "github.com/cosmos/cosmos-sdk/crypto/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 )
@@ -37,8 +38,7 @@ func NewMsgChangePubKey(address string, pubKey cryptotypes.PubKey, sig []byte) (
 
 // UnpackInterfaces implements UnpackInterfacesMessage.
 func (msg *MsgChangePubKey) UnpackInterfaces(unpacker codectypes.AnyUnpacker) error {
-	var pk cryptotypes.PubKey
-	return unpacker.UnpackAny(msg.PubKey, &pk)
+	return cryptocodec.UnpackAccountPubKey(unpacker, msg.PubKey)
 }
 
 // ChangePubKeySignBytes returns the bytes the new key signs to prove

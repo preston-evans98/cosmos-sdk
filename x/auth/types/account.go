@@ -9,6 +9,7 @@ import (
 	"github.com/cometbft/cometbft/crypto"
 
 	codectypes "github.com/cosmos/cosmos-sdk/codec/types"
+	cryptocodec "github.com/cosmos/cosmos-sdk/crypto/codec"
 	cryptotypes "github.com/cosmos/cosmos-sdk/crypto/types"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/types/address"
@@ -131,8 +132,7 @@ func (acc BaseAccount) UnpackInterfaces(unpacker codectypes.AnyUnpacker) error {
 	if acc.PubKey == nil {
 		return nil
 	}
-	var pubKey cryptotypes.PubKey
-	return unpacker.UnpackAny(acc.PubKey, &pubKey)
+	return cryptocodec.UnpackAccountPubKey(unpacker, acc.PubKey)
 }
 
 // NewModuleAddressOrAddress gets an input string and returns an AccAddress.

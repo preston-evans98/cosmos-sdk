@@ -11,6 +11,7 @@ import (
 var _ cryptotypes.PubKey = (*PubKey)(nil)
 
 const (
+	TypeURL    = "/cosmos.crypto.leansphincs.PubKey"
 	PubKeySize = pq.PublicKeySize
 	// VerifyGas is a conservative devnet charge per verification, including
 	// proofs of possession. Transaction byte costs are charged separately.
